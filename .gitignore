@@ -1,0 +1,14 @@
+siem_data/
+!siem_data/.gitkeep
+
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+.DS_Store
+*.swp
+*.swo

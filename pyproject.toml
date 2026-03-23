@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "opensearch-siem-toolkit"
+version = "0.1.0"
+description = "OpenSearch AI SIEM 강의 데모용 보안 로그 데이터셋 CLI 툴킷"
+authors = ["Vinyl <mcpe9869@gmail.com>"]
+readme = "README.md"
+license = "MIT"
+packages = [{include = "siem_toolkit"}]
+
+[tool.poetry.dependencies]
+python = ">=3.10"
+pyyaml = ">=6.0"
+datasets = ">=2.14"
+pyarrow = ">=14.0"
+requests = ">=2.31"
+huggingface-hub = ">=0.19"
+
+[tool.poetry.scripts]
+siem-download = "siem_toolkit.cli:download_cmd"
+siem-vary = "siem_toolkit.cli:vary_cmd"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

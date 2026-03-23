@@ -1,0 +1,187 @@
+datasets:
+
+  advanced_siem:
+    description: "100k SIEM 이벤트 (endpoint/firewall/auth/cloud/network)"
+    path: siem_data/advanced_siem/advanced_siem_full.json
+    format: json_array
+    timestamps:
+      - field: timestamp
+        format: "%Y-%m-%d %H:%M:%S"
+        role: primary
+    anonymize:
+      ip:   [src_ip, dst_ip]
+      user: [user]
+      host: []
+    vary_fields: []
+    opensearch_index: siem-advanced
+
+  waf_detection:
+    description: "WAF 탐지 로그 644건 (Cloudflare/AWS WAF/Imperva)"
+    path: siem_data/waf_detection/waf_detection_full.json
+    format: json_array
+    timestamps: []
+    anonymize:
+      ip:   []
+      user: []
+      host: []
+    vary_fields:
+      - field: waf
+        values: [Cloudflare, "AWS WAF", Imperva, Akamai, "F5 BIG-IP", Barracuda]
+      - field: status_code
+        values: [400, 401, 403, 406, 429, 503]
+      - field: technique
+        values:
+          - "Error Code + Header"
+          - "Response Body Analysis"
+          - "Cookie Inspection"
+          - "Rate Limiting Detection"
+          - "ML-Based Detection"
+          - "Signature Matching"
+    opensearch_index: siem-waf
+
+  otrf_mimikatz:
+    description: "Mimikatz 자격증명 덤프 Windows 이벤트 로그 6,026건"
+    path: siem_data/otrf_mimikatz/otrf_mimikatz_full.json
+    format: json_array
+    timestamps:
+      - field: EventTime
+        format: "%Y-%m-%d %H:%M:%S"
+        role: primary
+      - field: EventReceivedTime
+        format: "%Y-%m-%d %H:%M:%S"
+        role: secondary
+      - field: "@timestamp"
+        format: iso8601
+        role: secondary
+      - field: UtcTime
+        format: "%Y-%m-%d %H:%M:%S.%f"
+        role: secondary
+    anonymize:
+      ip:   []
+      user: [AccountName, UserName, Domain]
+      host: [Hostname, host, Computer]
+    vary_fields: []
+    opensearch_index: siem-windows-mimikatz
+
+  otrf_psexec:
+    description: "PsExec 횡적이동 Windows 이벤트 로그 4,348건"
+    path: siem_data/otrf_psexec/otrf_psexec_full.json
+    format: json_array
+    timestamps:
+      - field: EventTime
+        format: "%Y-%m-%d %H:%M:%S"
+        role: primary
+      - field: EventReceivedTime
+        format: "%Y-%m-%d %H:%M:%S"
+        role: secondary
+      - field: "@timestamp"
+        format: iso8601
+        role: secondary
+      - field: UtcTime
+        format: "%Y-%m-%d %H:%M:%S.%f"
+        role: secondary
+    anonymize:
+      ip:   []
+      user: [AccountName, UserName, Domain]
+      host: [Hostname, host, Computer]
+    vary_fields: []
+    opensearch_index: siem-windows-psexec
+
+  otrf_powershell_encoded:
+    description: "VBS 런처 실행 Windows 이벤트 로그 2,067건"
+    path: siem_data/otrf_powershell_encoded/otrf_powershell_encoded_full.json
+    format: json_array
+    timestamps:
+      - field: EventTime
+        format: "%Y-%m-%d %H:%M:%S"
+        role: primary
+      - field: EventReceivedTime
+        format: "%Y-%m-%d %H:%M:%S"
+        role: secondary
+      - field: "@timestamp"
+        format: iso8601
+        role: secondary
+    anonymize:
+      ip:   []
+      user: [AccountName, UserName, Domain]
+      host: [Hostname, host, Computer]
+    vary_fields: []
+    opensearch_index: siem-windows-vbs
+
+  ir_playbook:
+    description: "IR 플레이북 173건"
+    path: siem_data/ir_playbook/ir_playbook_full.json
+    format: json_array
+    timestamps: []
+    anonymize:
+      ip:   []
+      user: []
+      host: []
+    vary_fields: []
+    opensearch_index: siem-ir-playbook
+
+  secrepo_auth:
+    description: "SecRepo auth.log 86,839줄 (SSH 브루트포스 등)"
+    path: siem_data/secrepo_auth/secrepo_auth.log
+    format: syslog
+    timestamps:
+      - pattern: '^(\w{3}\s+\d+\s+\d{2}:\d{2}:\d{2})'
+        format: syslog
+        role: primary
+    ip_pattern: '\b(\d{1,3}(?:\.\d{1,3}){3})\b'
+    opensearch_index: siem-auth-log
+
+  loghub_sshd:
+    description: "LogHub OpenSSH 인증 로그 2k 샘플"
+    path: siem_data/loghub_sshd/loghub_sshd.log
+    format: syslog
+    timestamps:
+      - pattern: '^(\w{3}\s+\d+\s+\d{2}:\d{2}:\d{2})'
+        format: syslog
+        role: primary
+    ip_pattern: '\b(\d{1,3}(?:\.\d{1,3}){3})\b'
+    opensearch_index: siem-sshd
+
+  loghub_linux:
+    description: "LogHub Linux syslog 2k 샘플"
+    path: siem_data/loghub_linux/loghub_linux.log
+    format: syslog
+    timestamps:
+      - pattern: '^(\w{3}\s+\d+\s+\d{2}:\d{2}:\d{2})'
+        format: syslog
+        role: primary
+    ip_pattern: '\b(\d{1,3}(?:\.\d{1,3}){3})\b'
+    opensearch_index: siem-linux-syslog
+
+  loghub_apache:
+    description: "LogHub Apache access log 2k 샘플"
+    path: siem_data/loghub_apache/loghub_apache.log
+    format: syslog
+    timestamps:
+      - pattern: '\[(\w{3} \w{3} \d{2} \d{2}:\d{2}:\d{2} \d{4})\]'
+        format: apache_clf
+        role: primary
+    ip_pattern: '\b(\d{1,3}(?:\.\d{1,3}){3})\b'
+    opensearch_index: siem-apache
+
+  loghub_hdfs:
+    description: "LogHub HDFS 로그 2k 샘플"
+    path: siem_data/loghub_hdfs/loghub_hdfs.log
+    format: syslog
+    timestamps:
+      - pattern: '^(\d{6} \d{6})'
+        format: hdfs
+        role: primary
+    ip_pattern: '\b(\d{1,3}(?:\.\d{1,3}){3})\b'
+    opensearch_index: siem-hdfs
+
+  loghub_windows:
+    description: "LogHub Windows 이벤트 로그 2k 샘플 (raw text)"
+    path: siem_data/loghub_windows/loghub_windows.log
+    format: syslog
+    timestamps:
+      - pattern: '^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})'
+        format: "%Y-%m-%d %H:%M:%S"
+        role: primary
+    ip_pattern: '\b(\d{1,3}(?:\.\d{1,3}){3})\b'
+    opensearch_index: siem-windows-raw
